@@ -1,8 +1,48 @@
 import { StatusBar } from 'expo-status-bar';
+import { use, useState } from 'react';
 import { StyleSheet, Text, TextInput, View, Button } from 'react-native';
 
 
 export default function App() {
+  const [pesoAsText,setPesoAsText] = useState(0);
+  const [estaturaAsText,setEstaturaAsText]=useState(0);
+  const [ImcAsText, setImcAsText] = useState (" ");
+  const [EstadoNutricional, setEstadoNutricional] =useState('');
+  
+  function IndicedeMasaCorporal(peso, estatura) {
+    return peso / (estatura * estatura);
+  }
+
+  function determinarEstadoNutricional(Imc){
+    if (Imc < 18.5){
+      return "Peso bajo";
+    }
+    if (Imc < 25.0){
+      return "Peso normal";
+    }
+    if (Imc < 30.0){
+      return "SobrePeso";
+    }if (Imc < 40.0){
+      return "Obesidad";
+    }
+      return "Obesidad extrema";
+
+  }
+
+  function onCalcularButtonTapped (){
+    const peso = Number(pesoAsText);
+    const estatura =Number(estaturaAsText);
+    const Imc = IndicedeMasaCorporal(peso, estatura);
+    setImcAsText(Imc.toFixed(4));
+    setEstadoNutricional(determinarEstadoNutricional(Imc));
+  }
+  function onLimpiarButtonTapped(){
+    setPesoAsText('');
+    setEstaturaAsText('');
+    setImcAsText('');
+    setEstadoNutricional('');
+  }
+
   return (
     <View style={styles.mainContainer}>
       <View style={styles.inpuntContainter}>  
@@ -10,15 +50,22 @@ export default function App() {
           Peso en kilogramos de la presona
         </Text>
         <TextInput style={styles.inpuntStyle}
-        keyboardType='numeric'/> 
+        keyboardType='numeric'
+        onChangeText={setPesoAsText}
+        value={pesoAsText}/> 
         <Text style={styles.textStyle}>
           Estatura en metros de la presona
         </Text>
-        <TextInput style={styles.inpuntStyle}/> 
+        <TextInput style={styles.inpuntStyle}
+        keyboardType='numeric'
+        onChangeText={setEstaturaAsText}
+        value={estaturaAsText}/> 
       </View>
       <View style={styles.commandContainer}>
-        <Button title = "Calcular"/>
-        <Button title = "Limpiar"/>      
+        <Button title = "Calcular"
+        onPress={onCalcularButtonTapped}/>
+        <Button title = "Limpiar"
+        onPress={onLimpiarButtonTapped}/>      
         </View>
 
         <View style={styles.resultsContanier}>
@@ -26,14 +73,15 @@ export default function App() {
             El indice de masa corporal de la persona es:
           </Text>
           <Text style={styles.textResultStyle}>
-            24.1234
+            {ImcAsText}
           </Text>
           <Text  style={styles.textResultStyle}>
-            Peso normal
+            {EstadoNutricional}
           </Text>
         </View>
     </View>
   );
+
 }
 
 const styles = StyleSheet.create({
